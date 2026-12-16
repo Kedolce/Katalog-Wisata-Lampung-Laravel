@@ -8,7 +8,7 @@ export default function Navbar() {
 
     return (
         <header className="fixed inset-x-0 top-3 z-50 px-3 sm:top-5 sm:px-5">
-            <nav className="relative mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/20 bg-white/10 px-4 py-3 text-white shadow-lg shadow-black/5 backdrop-blur-xl sm:px-6 sm:py-4">
+            <nav className="relative mx-auto flex max-w-7xl items-center justify-between rounded-full border border-white/20 bg-black/20 px-4 py-3 text-white shadow-lg shadow-black/30 backdrop-blur-xl sm:px-6 sm:py-4">
                 <a
                     href="/"
                     onClick={closeMenu}

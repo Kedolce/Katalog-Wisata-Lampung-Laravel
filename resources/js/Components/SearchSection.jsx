@@ -1,9 +1,26 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function SearchSection({ search, setSearch, wisata = [] }) {
     const [suggestions, setSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
+
+    const searchRef = useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (
+                searchRef.current && !searchRef.current.contains(event.target)
+            ) {
+                setShowSuggestions(false);
+            }
+        };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+    };
+}, []);
 
     useEffect(() => {
         const keyword = search.trim().toLowerCase();
@@ -25,7 +42,9 @@ export default function SearchSection({ search, setSearch, wisata = [] }) {
                     ];
 
                     const matched = fields.some((value) =>
-                        String(value ?? "").toLowerCase().includes(keyword),
+                        String(value ?? "")
+                            .toLowerCase()
+                            .includes(keyword),
                     );
 
                     return matched ? item : null;
@@ -55,7 +74,9 @@ export default function SearchSection({ search, setSearch, wisata = [] }) {
     };
 
     return (
-        <div className="relative rounded-2xl border border-white/20 bg-white/5 p-2 shadow-2xl shadow-black/10 backdrop-blur-sm sm:p-5">
+        <div
+            ref={searchRef}
+            className="relative rounded-2xl border border-white/20 bg-white/5 p-2 shadow-2xl shadow-black/10 backdrop-blur-sm sm:p-5">
             {/* Search Bar */}
             <form onSubmit={handleSubmit}>
                 <div className="flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-3 sm:min-h-14 sm:gap-3 sm:px-4">
@@ -106,29 +127,42 @@ export default function SearchSection({ search, setSearch, wisata = [] }) {
                                 Rekomendasi destinasi
                             </p>
 
-                            {suggestions.map((item) => (
-                                <button
-                                    key={item.id_wisata}
-                                    type="button"
-                                    onClick={() => handleSelect(item)}
-                                    className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-left transition hover:bg-[#18392B]/5"
-                                >
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-semibold text-[#18392B]">
-                                            {item.nama_wisata}
-                                        </p>
-                                        <p className="mt-1 truncate text-xs text-[#647567]">
-                                            {item.kategori?.nama_kategori}
-                                            {item.kabupaten?.nama_kabupaten &&
-                                                ` · ${item.kabupaten.nama_kabupaten}`}
-                                        </p>
-                                    </div>
+                            {suggestions.map((item) => {
+                                const imageName = item.gambar?.split("/").pop();
+                                const imageUrl = imageName
+                                    ? `/images/wisata/${imageName}`
+                                    : null;
 
-                                    <span className="ml-3 shrink-0 text-[#647567]">
-                                        ↗
-                                    </span>
-                                </button>
-                            ))}
+                                return (
+                                    <button
+                                        key={item.id_wisata}
+                                        type="button"
+                                        onClick={() => handleSelect(item)}
+                                        className="flex w-full items-center gap-4 px-3 py-3 text-left transition hover:bg-[#18392B]/5"
+                                    >
+                                        {imageUrl && (
+                                            <img
+                                                src={imageUrl}
+                                                alt={item.nama_wisata}
+                                                loading="lazy"
+                                                className="h-16 w-20 shrink-0 object-cover"
+                                            />
+                                        )}
+
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-semibold text-[#18392B]">
+                                                {item.nama_wisata}
+                                            </p>
+                                            <p className="mt-1 truncate text-xs text-[#647567]">
+                                                {item.kategori?.nama_kategori}
+                                                {item.kabupaten
+                                                    ?.nama_kabupaten &&
+                                                    ` · ${item.kabupaten.nama_kabupaten}`}
+                                            </p>
+                                        </div>
+                                    </button>
+                                );
+                            })}
                         </>
                     ) : (
                         <p className="px-3 py-2 text-sm text-[#647567]">

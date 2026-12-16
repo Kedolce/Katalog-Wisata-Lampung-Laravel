@@ -1,5 +1,3 @@
-
-
 import { useMemo, useState } from "react";
 import Navbar from "../Components/Navbar";
 import HeroSection from "../Components/HeroSection";
@@ -28,7 +26,9 @@ export default function Home({ wisata = [], kategoris = [], kabupatens = [] }) {
                 ]
                     .filter(Boolean)
                     .some((value) =>
-                        String(value ?? "").toLowerCase().includes(keyword),
+                        String(value ?? "")
+                            .toLowerCase()
+                            .includes(keyword),
                     );
 
             const cocokKategori =
@@ -52,6 +52,7 @@ export default function Home({ wisata = [], kategoris = [], kabupatens = [] }) {
             <HeroSection wisata={wisata}>
                 <div className="relative mx-auto max-w-7xl px-5 pb-12 sm:px-8">
                     <SearchSection
+                        wisata={wisata}
                         search={search}
                         setSearch={setSearch}
                         kategoris={kategoris}
